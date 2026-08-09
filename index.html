@@ -7,6 +7,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+  /* ======================================================================
+     🎨 THEME — edit these to re-color the whole app. No JS/HTML changes needed.
+     --p1 / --p1-glow  = Player 1 (you, in AI games) — molten orange by default
+     --p2 / --p2-glow  = Player 2 (AI or opponent)   — electric blue by default
+     --gold            = orbs / currency accent
+     --good / --danger = win / lose & success / error accents
+     --bg*             = background layers, --line* = borders, --text* = copy
+  ====================================================================== */
   :root{
     --bg: #0E1016;
     --bg-panel: #171A22;
@@ -31,6 +39,7 @@
     --ease-out: cubic-bezier(.16,1,.3,1);
     --ease-spring: cubic-bezier(.34,1.56,.64,1);
   }
+  /* ==================================================================== */
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
   html{scroll-behavior:smooth;}
@@ -175,9 +184,11 @@
   .choice-card:hover{transform:translateY(-4px); box-shadow:0 18px 36px -16px rgba(0,0,0,.55);}
   .choice-card[data-glow="p1"]:hover{border-color:var(--p1);}
   .choice-card[data-glow="p2"]:hover{border-color:var(--p2);}
+  .choice-card[data-glow="p1"] .choice-icon{color:var(--p1);}
+  .choice-card[data-glow="p2"] .choice-icon{color:var(--p2);}
   .choice-card:hover::before{opacity:.55;}
-  .choice-icon{width:34px; height:34px; margin-bottom:12px; transition:transform .3s var(--ease-spring);}
-  .choice-icon svg{width:100%; height:100%; display:block;}
+  .choice-icon{width:34px; height:34px; margin-bottom:12px; transition:transform .3s var(--ease-spring); color:var(--p1);}
+  .choice-icon svg{width:100%; height:100%; display:block; fill:currentColor;}
   .choice-card:hover .choice-icon{transform:scale(1.12) rotate(-6deg);}
   .choice-card h3{font-family:var(--font-head); font-size:20px; margin:0 0 6px; letter-spacing:.5px;}
   .choice-card p{color:var(--text-dim); font-size:12.5px; margin:0 0 16px; line-height:1.5;}
@@ -343,6 +354,16 @@
   .lb-orbs{color:var(--gold); font-weight:600; text-align:right;}
   .lb-me{background:rgba(255,107,53,0.06);}
 
+  /* ===== CUSTOMIZE ===== */
+  .customize-card{
+    max-width:420px; background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:24px; animation:fadeSlideUp .4s var(--ease-out);
+  }
+  .customize-card h4{margin:0 0 8px; font-family:var(--font-head); font-size:16px; letter-spacing:.5px;}
+  .customize-hint{color:var(--text-dim); font-size:13px; line-height:1.6; margin:0 0 18px;}
+  .customize-hint strong{color:var(--text); font-weight:700;}
+  .cost-tag{color:var(--gold); font-weight:600;}
+
   .waiting-box{
     max-width:420px; margin:40px auto; text-align:center; background:var(--bg-panel);
     border:1px solid var(--line); border-radius:var(--radius); padding:36px;
@@ -392,6 +413,7 @@
   <div class="nav" id="mainNav" style="display:none;">
     <button class="nav-btn active" data-view="playView">PLAY</button>
     <button class="nav-btn" data-view="shopView">SHOP</button>
+    <button class="nav-btn" data-view="customizeView">CUSTOMIZE</button>
     <button class="nav-btn" data-view="leaderboardView">LEADERBOARD</button>
   </div>
 
@@ -450,15 +472,7 @@
       <div class="choice-grid" id="playChoice">
         <button class="choice-card" id="chooseAiBtn" data-glow="p1">
           <div class="choice-icon">
-            <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M20 14V8" stroke="var(--p1)" stroke-width="2.2" stroke-linecap="round"/>
-              <circle cx="20" cy="6" r="2.4" fill="var(--p1)"/>
-              <rect x="9" y="14" width="22" height="18" rx="5" stroke="var(--p1)" stroke-width="2.2"/>
-              <circle cx="15.5" cy="23" r="2.3" fill="var(--p1)"/>
-              <circle cx="24.5" cy="23" r="2.3" fill="var(--p1)"/>
-              <path d="M15 29h10" stroke="var(--p1)" stroke-width="2.2" stroke-linecap="round"/>
-              <path d="M4 21h5M31 21h5" stroke="var(--p1)" stroke-width="2.2" stroke-linecap="round"/>
-            </svg>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><g><g><path d="M498.095,198.122c0-25.763-9.68-50.313-27.257-69.131c-13.197-14.129-29.915-24.039-48.274-28.848 c0.253-2.749,0.397-5.521,0.397-8.313C422.962,41.194,381.768,0,331.133,0C300.099,0,272.631,15.49,256,39.129 C239.369,15.49,211.901,0,180.867,0c-50.635,0-91.828,41.194-91.828,91.828c0,2.794,0.145,5.565,0.397,8.313 c-18.359,4.808-35.075,14.719-48.274,28.848c-17.578,18.819-27.257,43.37-27.257,69.132c0,21.486,6.731,41.427,18.185,57.837 c-11.804,16.895-18.185,37.001-18.185,57.919c0,46.95,32.11,86.538,75.522,97.967c-0.249,2.761-0.39,5.537-0.39,8.327 c0,50.635,41.194,91.828,91.828,91.828c31.035,0,58.503-15.49,75.133-39.129C272.631,496.51,300.099,512,331.133,512 c50.635,0,91.828-41.194,91.828-91.828c0-2.788-0.14-5.565-0.39-8.327c43.412-11.429,75.522-51.016,75.522-97.967 c0-20.919-6.382-41.025-18.185-57.919C491.365,239.549,498.095,219.608,498.095,198.122z M239.304,343.088v77.084 c0,32.221-26.216,58.437-58.437,58.437c-32.223,0-58.437-26.216-58.437-58.437c0-1.771,0.088-3.532,0.245-5.284 c25.807-1.92,50.123-13.714,67.616-33.029l-24.749-22.417c-12.857,14.195-31.206,22.337-50.343,22.337 c-37.442,0-67.902-30.461-67.902-67.901c0-11.892,3.075-23.392,8.834-33.519c16.639,11.985,37.042,19.055,59.068,19.055v-33.391 c-37.442,0-67.902-30.461-67.902-67.901c0-31.399,21.722-58.325,51.228-65.815c10.151,20.567,27.843,37.177,50.093,45.523 l11.728-31.264c-22.678-8.507-37.916-30.504-37.916-54.737c0-32.223,26.216-58.437,58.437-58.437s58.437,26.216,58.437,58.437 v77.084v23.211h-13.79v-23.211h-33.391v23.211h-23.211v33.391h23.211v13.79h-23.211v33.391h23.211v13.789h-23.211v33.391h23.211 v23.211h33.391v-23.211h13.79V343.088z M225.516,286.485v-60.969h60.969v60.969H225.516z M455.869,280.359 c5.759,10.128,8.834,21.628,8.834,33.519c0,37.442-30.461,67.901-67.902,67.901c-19.137,0-37.486-8.141-50.343-22.337 L321.71,381.86c17.494,19.314,41.809,31.107,67.616,33.029c0.157,1.751,0.245,3.513,0.245,5.284 c0,32.223-26.216,58.437-58.437,58.437s-58.438-26.214-58.438-58.437v-77.084v-23.211h13.789v23.211h33.391v-23.211h23.211 v-33.391h-23.211v-13.789h23.211v-33.391h-23.211v-13.79h23.211v-33.391h-23.211v-23.211h-33.391v23.211h-13.789v-23.211V91.828 c0-32.223,26.216-58.437,58.437-58.437s58.437,26.214,58.437,58.437c0,24.232-15.238,46.229-37.916,54.737l11.728,31.264 c22.251-8.347,39.942-24.957,50.094-45.523c29.506,7.491,51.228,34.416,51.228,65.815c0,37.441-30.461,67.901-67.902,67.901 v33.391C418.827,299.414,439.23,292.343,455.869,280.359z"></path></g></g></svg>
           </div>
           <h3>VS AI</h3>
           <p>Battle the computer across five difficulty levels.</p>
@@ -466,11 +480,7 @@
         </button>
         <button class="choice-card" id="choosePvpBtn" data-glow="p2">
           <div class="choice-icon">
-            <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="11" cy="21" r="7.5" fill="var(--p1)" stroke="#0e1016" stroke-width="2.4"/>
-              <circle cx="29" cy="21" r="7.5" fill="var(--p2)" stroke="#0e1016" stroke-width="2.4"/>
-              <rect x="17.5" y="8" width="5" height="26" rx="2.5" fill="var(--text-dim)"/>
-            </svg>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 468.493 468.493"><g><path d="M138.321,161.831h-17.437v-17.437c0-3.615-2.287-6.835-5.701-8.026c-5.319-1.855-10.904-2.796-16.6-2.796 c-5.696,0-11.281,0.941-16.6,2.796c-3.414,1.191-5.701,4.411-5.701,8.026v17.437H58.847c-3.615,0-6.834,2.287-8.025,5.7 c-1.856,5.318-2.797,10.904-2.797,16.601s0.941,11.283,2.797,16.601c1.191,3.413,4.411,5.699,8.025,5.699h17.437v17.437 c0,3.615,2.287,6.834,5.7,8.025c5.318,1.856,10.904,2.797,16.601,2.797c5.697,0,11.283-0.941,16.601-2.797 c3.413-1.191,5.7-4.41,5.7-8.025v-17.437h17.437c3.615,0,6.835-2.287,8.026-5.7c1.855-5.318,2.796-10.903,2.796-16.6 c0-5.696-0.941-11.281-2.796-16.6C145.156,164.118,141.937,161.831,138.321,161.831z M131.729,189.432h-19.344 c-4.694,0-8.5,3.806-8.5,8.5v19.344c-3.481,0.553-7.12,0.552-10.601,0v-19.344c0-4.694-3.806-8.5-8.5-8.5H65.44 c-0.276-1.741-0.415-3.511-0.415-5.3s0.139-3.56,0.415-5.301h19.344c4.694,0,8.5-3.806,8.5-8.5v-19.343 c3.482-0.553,7.12-0.553,10.601,0v19.343c0,4.694,3.806,8.5,8.5,8.5h19.343c0.276,1.741,0.415,3.511,0.415,5.301 C132.143,185.921,132.004,187.692,131.729,189.432z"></path> <path d="M254.329,166.478c0.009,0,0.019,0,0.028,0c7.996-0.009,14.459-6.501,14.44-14.497c-0.02-7.987-6.501-14.449-14.497-14.439 c-7.987,0.019-14.459,6.511-14.439,14.497C239.879,160.025,246.351,166.478,254.329,166.478z"></path> <path d="M413.655,176.853c-15.05-16.238-39.613-18.106-57.137-4.34c-4.789,3.762-10.376,6.982-16.534,9.625 c-6.765-39.084-24.521-74.946-51.786-104.346c-15.049-16.24-39.611-18.11-57.141-4.344c-14.5,11.397-36.2,17.934-59.535,17.934 c-23.341,0-45.044-6.537-59.545-17.935C94.463,59.683,69.9,61.551,54.838,77.791C19.475,115.946,0,165.618,0,217.657 c0,19.499,2.732,38.81,8.122,57.398c3.94,13.584,14.402,24.161,27.984,28.293c4.044,1.23,8.175,1.833,12.271,1.833 c9.678,0,19.154-3.365,26.782-9.76c16.623-13.948,35.986-24.059,56.702-29.731c-4.216,16.521-6.402,33.645-6.402,51.037 c0,19.509,2.731,38.819,8.117,57.393c3.94,13.586,14.402,24.164,27.988,28.295c4.042,1.229,8.17,1.831,12.264,1.831 c9.679,0,19.157-3.367,26.782-9.764c26.931-22.595,61.155-35.038,96.366-35.038s69.435,12.443,96.365,35.038 c10.851,9.104,25.448,12.069,39.046,7.934c13.586-4.132,24.048-14.709,27.988-28.295c5.386-18.573,8.117-37.883,8.117-57.393 C468.493,264.68,449.018,215.006,413.655,176.853z M62.306,280.097c-5.739,4.811-13.167,6.312-20.378,4.117 c-7.197-2.189-12.518-7.559-14.598-14.729C22.466,252.708,20,235.27,20,217.657c0-46.981,17.582-91.825,49.505-126.269 c7.915-8.536,20.861-9.489,30.114-2.217c17.957,14.115,44.165,22.21,71.904,22.21c27.732,0,53.937-8.095,71.89-22.207 c9.265-7.274,22.208-6.321,30.118,2.214c25.198,27.172,41.391,60.45,47.16,96.697c-6.77,1.379-13.891,2.167-21.197,2.315 c0.952-1.937,1.498-4.11,1.49-6.416c-0.02-7.986-6.521-14.449-14.517-14.42c-7.986,0.019-14.439,6.52-14.419,14.516 c0.005,1.344,0.207,2.639,0.554,3.873c-13.69-2.876-25.901-8.161-35.168-15.44c-17.522-13.765-42.085-11.899-57.137,4.34 c-18.159,19.591-32.116,42.226-41.41,66.654C110.767,248.981,84.397,261.56,62.306,280.097z M441.167,368.549 c-2.08,7.173-7.4,12.542-14.599,14.731c-7.209,2.193-14.636,0.692-20.371-4.121c-30.527-25.611-69.316-39.716-109.221-39.716 s-78.693,14.105-109.22,39.716c-5.735,4.812-13.158,6.313-20.373,4.121c-7.197-2.189-12.519-7.558-14.598-14.731 c-4.861-16.763-7.326-34.199-7.326-51.823c0-46.989,17.582-91.835,49.506-126.277c4.349-4.692,10.22-7.09,16.164-7.09 c4.866,0,9.782,1.608,13.949,4.882c17.962,14.11,44.168,22.203,71.897,22.203s53.936-8.093,71.897-22.203 c9.258-7.273,22.203-6.326,30.113,2.208c31.924,34.443,49.506,79.289,49.506,126.277 C448.493,334.351,446.028,351.786,441.167,368.549z"></path> <path d="M263.776,260.896h-17.437V243.46c0-3.615-2.287-6.835-5.7-8.026c-5.318-1.855-10.903-2.796-16.6-2.796 c-5.696,0-11.281,0.941-16.6,2.796c-3.414,1.191-5.701,4.411-5.701,8.026v17.437h-17.436c-3.615,0-6.834,2.287-8.025,5.7 c-1.856,5.318-2.797,10.904-2.797,16.601s0.941,11.283,2.797,16.601c1.191,3.413,4.41,5.7,8.025,5.7h17.436v17.436 c0,3.615,2.287,6.834,5.7,8.025c5.319,1.856,10.905,2.797,16.601,2.797c5.697,0,11.283-0.941,16.601-2.797 c3.413-1.191,5.699-4.411,5.699-8.025v-17.436h17.437c3.614,0,6.834-2.286,8.025-5.699c1.855-5.317,2.797-10.903,2.797-16.602 s-0.941-11.285-2.797-16.602C270.61,263.182,267.39,260.896,263.776,260.896z M257.183,288.498h-19.344c-4.694,0-8.5,3.806-8.5,8.5 v19.343c-3.481,0.553-7.12,0.552-10.601,0v-19.343c0-4.694-3.806-8.5-8.5-8.5h-19.343c-0.276-1.741-0.415-3.511-0.415-5.301 s0.139-3.56,0.415-5.301h19.343c4.694,0,8.5-3.806,8.5-8.5v-19.343c3.482-0.553,7.12-0.552,10.601,0v19.344 c0,4.694,3.806,8.5,8.5,8.5h19.344c0.276,1.741,0.415,3.511,0.415,5.301S257.459,286.757,257.183,288.498z"></path> <path d="M411.973,297.569c0.01,0,0.029,0,0.039,0c7.996-0.029,14.449-6.521,14.43-14.517c-0.029-7.986-6.52-14.449-14.516-14.42 c-7.987,0.019-14.449,6.52-14.42,14.507C397.524,291.116,403.996,297.569,411.973,297.569z"></path> <path d="M347.715,268.758c-7.987,0.01-14.459,6.491-14.448,14.487c0.01,7.986,6.491,14.459,14.487,14.449 c7.987-0.01,14.459-6.491,14.449-14.478C362.192,275.221,355.711,268.749,347.715,268.758z"></path> <path d="M379.931,300.849c-0.087,0-0.164,0-0.251,0c-7.909,0.096-14.295,6.53-14.295,14.468c0,7.986,6.481,14.468,14.468,14.468 c0.019,0,0.039,0,0.048,0c0.029,0,0.058,0,0.087,0c0.02,0,0.039,0,0.058,0c7.986-0.029,14.439-6.54,14.41-14.526 C394.418,307.263,387.917,300.81,379.931,300.849z"></path> <path d="M379.786,265.546c0.009,0,0.02,0,0.029,0c7.996-0.019,14.459-6.51,14.439-14.497c-0.019-7.996-6.511-14.459-14.497-14.439 c-7.995,0.019-14.458,6.511-14.439,14.497C365.327,259.084,371.81,265.546,379.786,265.546z"></path></g></svg>
           </div>
           <h3>VS PLAYER</h3>
           <p>Host or join a room and play a friend live.</p>
@@ -577,6 +587,25 @@
     </table>
   </div>
 
+  <!-- ============ CUSTOMIZE VIEW ============ -->
+  <div class="view" id="customizeView">
+    <div class="section-title">CUSTOMIZE</div>
+    <div class="section-sub">Personalize your profile.</div>
+
+    <div class="customize-card">
+      <h4>Change Username</h4>
+      <p class="customize-hint">Your current name is <strong id="currentUsernameLabel">—</strong>. Picking a new one costs <span class="cost-tag">● 5,000 orbs</span>.</p>
+      <div class="field">
+        <label>New Username</label>
+        <input type="text" id="newUsernameInput" placeholder="3–20 characters" maxlength="20">
+        <div class="field-hint">Letters, numbers, underscores. Must be unique.</div>
+        <div class="field-error" id="newUsernameError"></div>
+      </div>
+      <button class="btn-primary" id="renameBtn">CHANGE USERNAME — 5,000 ORBS</button>
+      <div class="auth-msg" id="renameMsg"></div>
+    </div>
+  </div>
+
 </div>
 
 <!-- ============ RESULT OVERLAY ============ -->
@@ -630,6 +659,7 @@ const PADDING = 14;
 const AI_ORB_REWARD = { easy: 10, normal: 20, hard: 30, insane: 60, nightmare: 100 };
 const MP_WIN_ORBS = 80;
 const MP_LOSE_ORBS = -40;
+const RENAME_COST = 5000;   // orbs required to change your username in the Customize tab
 
 const SKINS = [
   { id: 'default',  name: 'Classic',    price: 0,   c1:'#FF6B35', c2:'#3DA9FC' },
@@ -792,6 +822,7 @@ onAuthStateChanged(auth, async (user)=>{
         lastKnownOrbs = profile.orbs;
         $('usernameTag').textContent = profile.username;
         renderShop();
+        updateCustomizeView();
       }
     });
   } else {
@@ -810,6 +841,7 @@ function onProfileLoaded(){
   showView('playView');
   renderShop();
   renderLeaderboard();
+  updateCustomizeView();
 }
 
 /* ======================================================================
@@ -819,6 +851,7 @@ document.querySelectorAll('.nav-btn').forEach(btn=>{
   btn.onclick = ()=>{
     showView(btn.dataset.view);
     if(btn.dataset.view === 'leaderboardView') renderLeaderboard();
+    if(btn.dataset.view === 'customizeView') updateCustomizeView();
   };
 });
 
@@ -899,6 +932,83 @@ async function renderLeaderboard(){
 function escapeHtml(s){
   const d = document.createElement('div'); d.textContent = s; return d.innerHTML;
 }
+
+/* ======================================================================
+   CUSTOMIZE — username change (costs RENAME_COST orbs)
+====================================================================== */
+function updateCustomizeView(){
+  if(!profile) return;
+  $('currentUsernameLabel').textContent = profile.username;
+  $('renameBtn').textContent = `CHANGE USERNAME — ${RENAME_COST.toLocaleString()} ORBS`;
+}
+
+$('renameBtn').onclick = async ()=>{
+  const newName = $('newUsernameInput').value.trim();
+  const errEl = $('newUsernameError');
+  const msg = $('renameMsg'); msg.className='auth-msg'; msg.textContent='';
+  errEl.style.display='none';
+
+  if(newName.length < 3 || newName.length > 20){
+    errEl.textContent = 'Username must be 3–20 characters.';
+    errEl.style.display='block';
+    return;
+  }
+  if(!/^[a-zA-Z0-9_]+$/.test(newName)){
+    errEl.textContent = 'Only letters, numbers, and underscores allowed.';
+    errEl.style.display='block';
+    return;
+  }
+  if(newName.toLowerCase() === (profile.username||'').toLowerCase()){
+    errEl.textContent = 'That\'s already your username.';
+    errEl.style.display='block';
+    return;
+  }
+  if(profile.orbs < RENAME_COST){
+    msg.className = 'auth-msg error';
+    msg.textContent = `You need ${RENAME_COST.toLocaleString()} orbs to change your username.`;
+    return;
+  }
+
+  $('renameBtn').disabled = true;
+  try{
+    const oldKey = (profile.username||'').toLowerCase();
+    const newKey = newName.toLowerCase();
+    const newNameRef = ref(db, 'usernames/' + newKey);
+    const snap = await get(newNameRef);
+    if(snap.exists()){
+      errEl.textContent = 'Username taken';
+      errEl.style.display='block';
+      $('renameBtn').disabled = false;
+      return;
+    }
+
+    // Re-check orbs atomically and deduct
+    const txResult = await runTransaction(ref(db,'users/'+currentUser.uid+'/orbs'), (o)=>{
+      if((o||0) < RENAME_COST) return; // abort
+      return (o||0) - RENAME_COST;
+    });
+    if(!txResult.committed){
+      msg.className = 'auth-msg error';
+      msg.textContent = `You need ${RENAME_COST.toLocaleString()} orbs to change your username.`;
+      $('renameBtn').disabled = false;
+      return;
+    }
+
+    await set(newNameRef, currentUser.uid);
+    await update(ref(db,'users/'+currentUser.uid), { username: newName });
+    if(oldKey) await remove(ref(db,'usernames/'+oldKey));
+
+    msg.className = 'auth-msg info';
+    msg.textContent = `Username changed to ${newName}.`;
+    $('newUsernameInput').value = '';
+    renderLeaderboard();
+  }catch(err){
+    msg.className = 'auth-msg error';
+    msg.textContent = 'Something went wrong. Please try again.';
+    console.error(err);
+  }
+  $('renameBtn').disabled = false;
+};
 
 /* ======================================================================
    CORE GAME LOGIC (Quoridor-style pathfinding & rules)
