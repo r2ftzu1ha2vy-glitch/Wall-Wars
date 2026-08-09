@@ -603,8 +603,9 @@ $('signupBtn').onclick = async ()=>{
     // onAuthStateChanged will pick it up
   }catch(err){
     msg.className='auth-msg error';
-    msg.textContent = friendlyAuthError(err);
-  }
+    msg.textContent = err.code + ': ' + err.message;
+    console.error(err);
+}
   $('signupBtn').disabled = false;
 };
 
