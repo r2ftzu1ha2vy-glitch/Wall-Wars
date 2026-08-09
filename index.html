@@ -156,6 +156,43 @@
   .section-sub{color:var(--text-dim); font-size:13px; margin:0 0 18px;}
 
   .mode-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; margin-bottom:34px;}
+
+  /* ===== PLAY: mode chooser + sub-panels ===== */
+  .choice-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; max-width:640px; margin-bottom:8px;}
+  .choice-card{
+    background:var(--bg-panel); border:1px solid var(--line); border-radius:14px;
+    padding:26px 22px; text-align:left; color:var(--text); position:relative; overflow:hidden;
+    transition:border-color .25s var(--ease), transform .25s var(--ease-out), box-shadow .25s var(--ease-out);
+    animation:fadeSlideUp .4s var(--ease-out) backwards;
+  }
+  .choice-card:nth-child(2){animation-delay:.06s;}
+  .choice-card::before{
+    content:''; position:absolute; top:-60px; right:-60px; width:150px; height:150px; border-radius:50%;
+    filter:blur(36px); opacity:.35; transition:opacity .25s var(--ease);
+  }
+  .choice-card[data-glow="p1"]::before{background:var(--p1);}
+  .choice-card[data-glow="p2"]::before{background:var(--p2);}
+  .choice-card:hover{transform:translateY(-4px); box-shadow:0 18px 36px -16px rgba(0,0,0,.55);}
+  .choice-card[data-glow="p1"]:hover{border-color:var(--p1);}
+  .choice-card[data-glow="p2"]:hover{border-color:var(--p2);}
+  .choice-card:hover::before{opacity:.55;}
+  .choice-icon{font-size:30px; margin-bottom:10px; transition:transform .3s var(--ease-spring);}
+  .choice-card:hover .choice-icon{transform:scale(1.15) rotate(-6deg);}
+  .choice-card h3{font-family:var(--font-head); font-size:20px; margin:0 0 6px; letter-spacing:.5px;}
+  .choice-card p{color:var(--text-dim); font-size:12.5px; margin:0 0 16px; line-height:1.5;}
+  .choice-cta{font-family:var(--font-head); font-size:12px; font-weight:700; letter-spacing:1.5px; color:var(--text-dim); transition:color .2s var(--ease), transform .2s var(--ease-out); display:inline-block;}
+  .choice-card[data-glow="p1"]:hover .choice-cta{color:var(--p1); transform:translateX(3px);}
+  .choice-card[data-glow="p2"]:hover .choice-cta{color:var(--p2); transform:translateX(3px);}
+
+  .sub-panel{display:none; max-width:640px;}
+  .sub-panel.active{display:block; animation:fadeSlideUp .35s var(--ease-out);}
+  .back-btn{
+    background:transparent; border:1px solid var(--line); color:var(--text-dim);
+    padding:7px 14px; border-radius:7px; font-size:12px; font-weight:700; letter-spacing:1px;
+  }
+  .back-btn:hover{border-color:var(--text-dim); color:var(--text); transform:translateX(-2px);}
+  .sub-panel .diff-row{margin-bottom:8px;}
+
   .mode-card{
     background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--radius);
     padding:22px; position:relative; overflow:hidden; transition:border-color .25s var(--ease), transform .25s var(--ease-out), box-shadow .25s var(--ease-out);
@@ -406,27 +443,51 @@
   <div class="view" id="playView">
 
     <div id="playHome">
-      <div class="section-title">VS AI</div>
-      <div class="section-sub">Choose your difficulty. Higher difficulty, higher orb reward.</div>
-      <div class="diff-row" style="margin-bottom:32px;">
-        <button class="diff-btn" data-diff="easy">EASY <span class="diff-orbs">● 10 orbs</span></button>
-        <button class="diff-btn" data-diff="normal">NORMAL <span class="diff-orbs">● 20 orbs</span></button>
-        <button class="diff-btn" data-diff="hard">HARD <span class="diff-orbs">● 30 orbs</span></button>
-        <button class="diff-btn" data-diff="insane">INSANE <span class="diff-orbs">● 60 orbs</span></button>
-        <button class="diff-btn" data-diff="nightmare">NIGHTMARE <span class="diff-orbs">● 100 orbs</span></button>
+      <div class="section-title">PLAY</div>
+      <div class="section-sub">Choose how you want to play.</div>
+
+      <div class="choice-grid" id="playChoice">
+        <button class="choice-card" id="chooseAiBtn" data-glow="p1">
+          <div class="choice-icon">🤖</div>
+          <h3>VS AI</h3>
+          <p>Battle the computer across five difficulty levels.</p>
+          <span class="choice-cta">SELECT →</span>
+        </button>
+        <button class="choice-card" id="choosePvpBtn" data-glow="p2">
+          <div class="choice-icon">⚔️</div>
+          <h3>VS PLAYER</h3>
+          <p>Host or join a room and play a friend live.</p>
+          <span class="choice-cta">SELECT →</span>
+        </button>
       </div>
 
-      <div class="section-title">MULTIPLAYER</div>
-      <div class="section-sub">Win: +80 orbs · Lose: −40 orbs</div>
-      <div class="mode-grid" style="grid-template-columns:1fr; max-width:420px;">
-        <div class="mode-card">
-          <h3>Join a Match</h3>
-          <p>Enter your friend's 4-character room code.</p>
-          <div class="mp-row">
-            <input type="text" class="code-input" id="joinCodeInput" maxlength="4" placeholder="XXXX">
-            <button class="mp-btn" id="joinBtn">JOIN</button>
+      <div class="sub-panel" id="aiPanel">
+        <button class="back-btn" id="aiBackBtn">← BACK</button>
+        <div class="section-title" style="margin-top:10px;">VS AI</div>
+        <div class="section-sub">Choose your difficulty. Higher difficulty, higher orb reward.</div>
+        <div class="diff-row">
+          <button class="diff-btn" data-diff="easy">EASY <span class="diff-orbs">● 10 orbs</span></button>
+          <button class="diff-btn" data-diff="normal">NORMAL <span class="diff-orbs">● 20 orbs</span></button>
+          <button class="diff-btn" data-diff="hard">HARD <span class="diff-orbs">● 30 orbs</span></button>
+          <button class="diff-btn" data-diff="insane">INSANE <span class="diff-orbs">● 60 orbs</span></button>
+          <button class="diff-btn" data-diff="nightmare">NIGHTMARE <span class="diff-orbs">● 100 orbs</span></button>
+        </div>
+      </div>
+
+      <div class="sub-panel" id="pvpPanel">
+        <button class="back-btn" id="pvpBackBtn">← BACK</button>
+        <div class="section-title" style="margin-top:10px;">MULTIPLAYER</div>
+        <div class="section-sub">Win: +80 orbs · Lose: −40 orbs</div>
+        <div class="mode-grid" style="grid-template-columns:1fr; max-width:420px;">
+          <div class="mode-card">
+            <h3>Join a Match</h3>
+            <p>Enter your friend's 4-character room code.</p>
+            <div class="mp-row">
+              <input type="text" class="code-input" id="joinCodeInput" maxlength="4" placeholder="XXXX">
+              <button class="mp-btn" id="joinBtn">JOIN</button>
+            </div>
+            <button class="mp-host-btn" id="hostBtn">HOST NEW MATCH →</button>
           </div>
-          <button class="mp-host-btn" id="hostBtn">HOST NEW MATCH →</button>
         </div>
       </div>
     </div>
@@ -1252,6 +1313,18 @@ document.querySelectorAll('.diff-btn').forEach(btn=>{
   btn.onclick = ()=> startAiGame(btn.dataset.diff);
 });
 
+/* Play-home mode chooser (VS AI / VS PLAYER) */
+$('chooseAiBtn').onclick = ()=> showPlayPanel('ai');
+$('choosePvpBtn').onclick = ()=> showPlayPanel('pvp');
+$('aiBackBtn').onclick = ()=> showPlayPanel(null);
+$('pvpBackBtn').onclick = ()=> showPlayPanel(null);
+
+function showPlayPanel(which){
+  $('playChoice').style.display = which ? 'none' : 'grid';
+  $('aiPanel').classList.toggle('active', which==='ai');
+  $('pvpPanel').classList.toggle('active', which==='pvp');
+}
+
 function startAiGame(difficulty){
   game = newGameState('ai', { aiDifficulty: difficulty, myRole:'p1' });
   game.wallOwners = {};
@@ -1383,6 +1456,7 @@ function goHome(){
   $('gameArea').style.display='none';
   $('waitingBox').style.display='none';
   $('playHome').style.display='block';
+  showPlayPanel(null);
   cleanupMp();
   game = null;
 }
@@ -1456,6 +1530,7 @@ function cancelHost(){
   cleanupMp();
   $('waitingBox').style.display='none';
   $('playHome').style.display='block';
+  showPlayPanel('pvp');
 }
 
 async function joinMatch(code){
