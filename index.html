@@ -641,21 +641,16 @@ function friendlyAuthError(err){
 onAuthStateChanged(auth, async (user)=>{
   if(user){
     currentUser = user;
-    const snap = await get(ref(db, 'users/' + user.uid));
-    if(snap.exists()){
-      profile = snap.val();
-      profile.orbs = profile.orbs || 0;
-      profile.skin = profile.skin || 'default';
-      profile.ownedSkins = profile.ownedSkins || { default:true };
-      onProfileLoaded();
-    }
-    // live-sync profile (orbs, skins)
+    // live-sync profile (orbs, skins) — this also handles the very first load
     onValue(ref(db,'users/'+user.uid), (s)=>{
       if(s.exists()){
         profile = s.val();
         profile.orbs = profile.orbs || 0;
         profile.skin = profile.skin || 'default';
         profile.ownedSkins = profile.ownedSkins || { default:true };
+        if($('topbar').style.display === 'none'){
+          onProfileLoaded();
+        }
         $('orbsDisplay').textContent = profile.orbs;
         $('usernameTag').textContent = profile.username;
         renderShop();
