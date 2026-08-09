@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>WALL WARS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0E1016;
+    --bg-panel: #171A22;
+    --bg-panel-2: #1E222C;
+    --line: #2A2F3B;
+    --line-soft: #22262f;
+    --text: #EDEAE3;
+    --text-dim: #8A8F9C;
+    --p1: #FF6B35;      /* molten orange - player 1 */
+    --p1-glow: rgba(255,107,53,0.35);
+    --p2: #3DA9FC;      /* electric blue - player 2 / AI */
+    --p2-glow: rgba(61,169,252,0.35);
+    --gold: #E8B44C;    /* orbs */
+    --gold-dim: #6b5a30;
+    --danger: #E5484D;
+    --good: #3DDC97;
+    --radius: 10px;
+    --font-display: 'Bebas Neue', sans-serif;
+    --font-head: 'Rajdhani', sans-serif;
+    --font-body: 'Inter', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse 900px 500px at 20% -10%, rgba(255,107,53,0.06), transparent),
+      radial-gradient(ellipse 900px 500px at 85% 0%, rgba(61,169,252,0.06), transparent),
+      var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--p1); color:#12141a;}
+  button{font-family:var(--font-head); cursor:pointer;}
+  input{font-family:var(--font-body);}
+
+  .app{max-width:1180px; margin:0 auto; padding:20px 20px 60px;}
+
+  /* ===== TOPBAR ===== */
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 4px 22px; border-bottom:1px solid var(--line-soft); margin-bottom:24px;
+  }
+  .brand{display:flex; align-items:center; gap:10px;}
+  .brand-mark{
+    width:34px; height:34px; border-radius:8px;
+    background:linear-gradient(135deg, var(--p1), var(--p2));
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--font-display); font-size:18px; color:#0E1016; letter-spacing:0;
+  }
+  .brand-name{font-family:var(--font-display); font-size:26px; letter-spacing:2px; line-height:1;}
+  .brand-sub{font-family:var(--font-head); font-size:10px; letter-spacing:3px; color:var(--text-dim); margin-top:2px;}
+
+  .user-chip{display:flex; align-items:center; gap:14px;}
+  .orbs-pill{
+    display:flex; align-items:center; gap:6px;
+    background:var(--bg-panel); border:1px solid var(--line); border-radius:999px;
+    padding:7px 14px 7px 10px; font-family:var(--font-head); font-weight:700; font-size:15px; color:var(--gold);
+  }
+  .orbs-pill .dot{width:9px;height:9px;border-radius:50%; background:var(--gold); box-shadow:0 0 8px var(--gold);}
+  .username-tag{font-family:var(--font-head); font-weight:600; font-size:14px; color:var(--text-dim);}
+  .icon-btn{
+    background:transparent; border:1px solid var(--line); color:var(--text-dim);
+    border-radius:8px; padding:7px 12px; font-size:12px; letter-spacing:1px; font-weight:600;
+    transition:.15s;
+  }
+  .icon-btn:hover{border-color:var(--text-dim); color:var(--text);}
+
+  /* ===== NAV ===== */
+  .nav{display:flex; gap:8px; margin-bottom:26px; flex-wrap:wrap;}
+  .nav-btn{
+    background:var(--bg-panel); border:1px solid var(--line); color:var(--text-dim);
+    padding:10px 18px; border-radius:8px; font-size:14px; font-weight:600; letter-spacing:1px;
+    transition:.15s;
+  }
+  .nav-btn.active{background:var(--bg-panel-2); color:var(--text); border-color:#3a4152;}
+  .nav-btn:hover:not(.active){color:var(--text);}
+
+  .view{display:none;}
+  .view.active{display:block;}
+
+  /* ===== AUTH ===== */
+  .auth-wrap{
+    max-width:400px; margin:60px auto; background:var(--bg-panel);
+    border:1px solid var(--line); border-radius:var(--radius); padding:36px 32px;
+  }
+  .auth-hero{text-align:center; margin-bottom:26px;}
+  .auth-hero .brand-mark{width:56px; height:56px; font-size:28px; margin:0 auto 14px;}
+  .auth-hero h1{font-family:var(--font-display); font-size:34px; letter-spacing:3px; margin:0;}
+  .auth-hero p{color:var(--text-dim); font-size:13px; margin-top:6px;}
+  .field{margin-bottom:14px;}
+  .field label{display:block; font-size:11px; letter-spacing:1.5px; color:var(--text-dim); margin-bottom:6px; font-weight:600; text-transform:uppercase;}
+  .field input{
+    width:100%; background:var(--bg); border:1px solid var(--line); color:var(--text);
+    padding:11px 13px; border-radius:8px; font-size:14px; outline:none; transition:.15s;
+  }
+  .field input:focus{border-color:var(--p2);}
+  .field-hint{font-size:11px; color:var(--text-dim); margin-top:5px;}
+  .field-error{font-size:12px; color:var(--danger); margin-top:5px; display:none;}
+  .btn-primary{
+    width:100%; background:linear-gradient(135deg, var(--p1), #ff8555);
+    color:#161005; border:none; padding:13px; border-radius:8px;
+    font-size:15px; font-weight:700; letter-spacing:1px; margin-top:6px;
+    transition:.15s;
+  }
+  .btn-primary:hover{filter:brightness(1.08);}
+  .btn-primary:disabled{opacity:.5; cursor:not-allowed;}
+  .auth-toggle{text-align:center; margin-top:18px; font-size:13px; color:var(--text-dim);}
+  .auth-toggle a{color:var(--p2); cursor:pointer; text-decoration:none; font-weight:600;}
+  .auth-msg{
+    text-align:center; font-size:12px; padding:9px; border-radius:6px; margin-top:12px; display:none;
+  }
+  .auth-msg.error{background:rgba(229,72,77,0.12); color:var(--danger); display:block;}
+  .auth-msg.info{background:rgba(61,169,252,0.1); color:var(--p2); display:block;}
+
+  /* ===== HOME / PLAY ===== */
+  .section-title{font-family:var(--font-display); font-size:22px; letter-spacing:2px; margin:0 0 4px;}
+  .section-sub{color:var(--text-dim); font-size:13px; margin:0 0 18px;}
+
+  .mode-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; margin-bottom:34px;}
+  .mode-card{
+    background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:22px; position:relative; overflow:hidden; transition:.2s;
+  }
+  .mode-card:hover{border-color:#3a4152; transform:translateY(-2px);}
+  .mode-card h3{font-family:var(--font-head); font-size:19px; margin:0 0 6px; letter-spacing:.5px;}
+  .mode-card p{color:var(--text-dim); font-size:12.5px; margin:0 0 16px; line-height:1.5;}
+  .mode-card .glow{position:absolute; top:-40px; right:-40px; width:120px; height:120px; border-radius:50%; filter:blur(30px); opacity:.5;}
+
+  .diff-row{display:grid; grid-template-columns:1fr; gap:8px;}
+  .diff-btn{
+    display:flex; justify-content:space-between; align-items:center;
+    background:var(--bg-panel-2); border:1px solid var(--line); color:var(--text);
+    padding:10px 14px; border-radius:7px; font-family:var(--font-head); font-weight:600; font-size:14px;
+    transition:.15s;
+  }
+  .diff-btn:hover{border-color:var(--p2);}
+  .diff-btn .diff-orbs{color:var(--gold); font-size:12px; display:flex; align-items:center; gap:4px;}
+
+  .mp-row{display:flex; gap:8px;}
+  .code-input{
+    flex:1; background:var(--bg-panel-2); border:1px solid var(--line); color:var(--text);
+    padding:10px 12px; border-radius:7px; font-family:var(--font-head); font-size:16px;
+    letter-spacing:3px; text-transform:uppercase; text-align:center; outline:none;
+  }
+  .code-input:focus{border-color:var(--p2);}
+  .mp-btn{
+    background:var(--p2); color:#0d1520; border:none; padding:10px 16px; border-radius:7px;
+    font-weight:700; font-size:13px; letter-spacing:.5px; white-space:nowrap;
+  }
+  .mp-host-btn{
+    width:100%; margin-top:8px; background:transparent; border:1px dashed var(--line); color:var(--text-dim);
+    padding:10px; border-radius:7px; font-size:12.5px; font-weight:600; letter-spacing:.5px;
+  }
+  .mp-host-btn:hover{border-color:var(--p2); color:var(--p2);}
+
+  /* ===== GAME ===== */
+  .game-wrap{display:flex; gap:24px; align-items:flex-start; flex-wrap:wrap; justify-content:center;}
+  .game-hud{
+    display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;
+    background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--radius); padding:14px 20px;
+    width:100%;
+  }
+  .hud-side{display:flex; align-items:center; gap:10px;}
+  .hud-avatar{width:14px; height:14px; border-radius:4px;}
+  .hud-name{font-family:var(--font-head); font-weight:700; font-size:15px;}
+  .hud-walls{font-size:11px; color:var(--text-dim); letter-spacing:.5px;}
+  .hud-turn-indicator{
+    font-family:var(--font-head); font-size:12px; letter-spacing:2px; color:var(--text-dim);
+    padding:6px 14px; border-radius:999px; border:1px solid var(--line);
+  }
+  .hud-turn-indicator.yours{color:var(--p1); border-color:var(--p1);}
+
+  .board-shell{
+    background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:20px; display:inline-block;
+  }
+  #boardSvg{display:block; touch-action:none;}
+
+  .side-panel{
+    width:230px; display:flex; flex-direction:column; gap:14px;
+  }
+  .panel-box{background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--radius); padding:16px;}
+  .panel-box h4{margin:0 0 10px; font-family:var(--font-head); font-size:13px; letter-spacing:1.5px; color:var(--text-dim); text-transform:uppercase;}
+  .mode-toggle{display:flex; gap:6px;}
+  .mode-toggle button{
+    flex:1; background:var(--bg-panel-2); border:1px solid var(--line); color:var(--text-dim);
+    padding:9px; border-radius:7px; font-size:12.5px; font-weight:700; letter-spacing:.5px;
+  }
+  .mode-toggle button.active{background:var(--p1); color:#1a1005; border-color:var(--p1);}
+  .log-box{max-height:160px; overflow-y:auto; font-size:12px; color:var(--text-dim); line-height:1.7;}
+  .forfeit-btn{
+    width:100%; background:transparent; border:1px solid var(--danger); color:var(--danger);
+    padding:9px; border-radius:7px; font-size:12px; font-weight:700; letter-spacing:.5px;
+  }
+  .forfeit-btn:hover{background:rgba(229,72,77,0.1);}
+
+  .result-overlay{
+    position:fixed; inset:0; background:rgba(10,11,15,0.88); display:none;
+    align-items:center; justify-content:center; z-index:50; backdrop-filter:blur(4px);
+  }
+  .result-overlay.show{display:flex;}
+  .result-card{
+    background:var(--bg-panel); border:1px solid var(--line); border-radius:14px;
+    padding:40px 46px; text-align:center; min-width:300px;
+  }
+  .result-title{font-family:var(--font-display); font-size:40px; letter-spacing:3px; margin:0 0 8px;}
+  .result-title.win{color:var(--good);}
+  .result-title.lose{color:var(--danger);}
+  .result-orbs{font-family:var(--font-head); font-size:18px; color:var(--gold); margin-bottom:22px;}
+  .result-actions{display:flex; gap:10px; justify-content:center;}
+  .result-actions button{padding:11px 22px; border-radius:8px; border:none; font-weight:700; font-size:13px; letter-spacing:.5px;}
+  .result-actions .again{background:var(--p1); color:#1a1005;}
+  .result-actions .home{background:var(--bg-panel-2); color:var(--text); border:1px solid var(--line) !important;}
+
+  /* ===== SHOP ===== */
+  .skin-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:14px;}
+  .skin-card{
+    background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:16px; text-align:center; transition:.15s;
+  }
+  .skin-card.owned{border-color:var(--good);}
+  .skin-preview{
+    width:56px; height:56px; border-radius:12px; margin:0 auto 12px; position:relative;
+  }
+  .skin-name{font-family:var(--font-head); font-weight:700; font-size:14px; margin-bottom:4px;}
+  .skin-price{color:var(--gold); font-size:12px; font-weight:600; margin-bottom:12px;}
+  .skin-buy{
+    width:100%; background:var(--bg-panel-2); border:1px solid var(--line); color:var(--text);
+    padding:8px; border-radius:7px; font-size:12px; font-weight:700; letter-spacing:.5px;
+  }
+  .skin-buy:hover:not(:disabled){border-color:var(--p1); color:var(--p1);}
+  .skin-buy.equipped{background:var(--good); color:#0a1f16; border-color:var(--good);}
+  .skin-buy:disabled{opacity:.4; cursor:default;}
+
+  /* ===== LEADERBOARD ===== */
+  .lb-table{width:100%; border-collapse:collapse; background:var(--bg-panel); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden;}
+  .lb-table th{text-align:left; font-family:var(--font-head); font-size:11px; letter-spacing:1.5px; color:var(--text-dim); text-transform:uppercase; padding:12px 16px; border-bottom:1px solid var(--line);}
+  .lb-table td{padding:13px 16px; font-size:14px; border-bottom:1px solid var(--line-soft);}
+  .lb-table tr:last-child td{border-bottom:none;}
+  .lb-rank{font-family:var(--font-display); font-size:18px; width:40px;}
+  .lb-rank.gold{color:var(--gold);}
+  .lb-rank.silver{color:#c7ccd6;}
+  .lb-rank.bronze{color:#c98a4b;}
+  .lb-name{font-family:var(--font-head); font-weight:700;}
+  .lb-orbs{color:var(--gold); font-weight:600; text-align:right;}
+  .lb-me{background:rgba(255,107,53,0.06);}
+
+  .waiting-box{
+    max-width:420px; margin:40px auto; text-align:center; background:var(--bg-panel);
+    border:1px solid var(--line); border-radius:var(--radius); padding:36px;
+  }
+  .waiting-code{font-family:var(--font-display); font-size:44px; letter-spacing:8px; color:var(--p2); margin:14px 0;}
+  .spinner{
+    width:34px; height:34px; border:3px solid var(--line); border-top-color:var(--p1);
+    border-radius:50%; margin:0 auto 16px; animation:spin 0.9s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .cancel-wait{
+    margin-top:20px; background:transparent; border:1px solid var(--line); color:var(--text-dim);
+    padding:9px 18px; border-radius:7px; font-size:12px; font-weight:600;
+  }
+
+  @media (max-width:720px){
+    .game-wrap{flex-direction:column; align-items:center;}
+    .side-panel{width:100%; max-width:420px;}
+    #boardSvg{width:100%; height:auto;}
+    .board-shell{padding:12px; max-width:96vw;}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============ TOPBAR ============ -->
+  <div class="topbar" id="topbar" style="display:none;">
+    <div class="brand">
+      <div class="brand-mark">W</div>
+      <div>
+        <div class="brand-name">WALL WARS</div>
+        <div class="brand-sub">CLAIM THE OTHER SIDE</div>
+      </div>
+    </div>
+    <div class="user-chip">
+      <span class="username-tag" id="usernameTag"></span>
+      <div class="orbs-pill"><span class="dot"></span><span id="orbsDisplay">0</span></div>
+      <button class="icon-btn" id="logoutBtn">LOG OUT</button>
+    </div>
+  </div>
+
+  <!-- ============ NAV ============ -->
+  <div class="nav" id="mainNav" style="display:none;">
+    <button class="nav-btn active" data-view="playView">PLAY</button>
+    <button class="nav-btn" data-view="shopView">SHOP</button>
+    <button class="nav-btn" data-view="leaderboardView">LEADERBOARD</button>
+  </div>
+
+  <!-- ============ AUTH VIEW ============ -->
+  <div class="view active" id="authView">
+    <div class="auth-wrap">
+      <div class="auth-hero">
+        <div class="brand-mark">W</div>
+        <h1>WALL WARS</h1>
+        <p>Block. Dodge. Break through.</p>
+      </div>
+
+      <div id="loginForm">
+        <div class="field">
+          <label>Email</label>
+          <input type="email" id="loginEmail" placeholder="you@example.com">
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="loginPassword" placeholder="••••••••">
+        </div>
+        <button class="btn-primary" id="loginBtn">LOG IN</button>
+        <div class="auth-msg" id="loginMsg"></div>
+        <div class="auth-toggle">No account yet? <a id="showSignup">Create one</a></div>
+      </div>
+
+      <div id="signupForm" style="display:none;">
+        <div class="field">
+          <label>Username</label>
+          <input type="text" id="signupUsername" placeholder="3–20 characters" maxlength="20">
+          <div class="field-hint">Letters, numbers, underscores. Must be unique.</div>
+          <div class="field-error" id="usernameError"></div>
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input type="email" id="signupEmail" placeholder="you@example.com">
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="signupPassword" placeholder="At least 6 characters">
+        </div>
+        <button class="btn-primary" id="signupBtn">CREATE ACCOUNT</button>
+        <div class="auth-msg" id="signupMsg"></div>
+        <div class="auth-toggle">Already playing? <a id="showLogin">Log in</a></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ PLAY VIEW ============ -->
+  <div class="view" id="playView">
+
+    <div id="playHome">
+      <div class="section-title">VS AI</div>
+      <div class="section-sub">Choose your difficulty. Higher difficulty, higher orb reward.</div>
+      <div class="diff-row" style="margin-bottom:32px;">
+        <button class="diff-btn" data-diff="easy">EASY <span class="diff-orbs">● 10 orbs</span></button>
+        <button class="diff-btn" data-diff="normal">NORMAL <span class="diff-orbs">● 20 orbs</span></button>
+        <button class="diff-btn" data-diff="hard">HARD <span class="diff-orbs">● 30 orbs</span></button>
+        <button class="diff-btn" data-diff="insane">INSANE <span class="diff-orbs">● 60 orbs</span></button>
+        <button class="diff-btn" data-diff="nightmare">NIGHTMARE <span class="diff-orbs">● 100 orbs</span></button>
+      </div>
+
+      <div class="section-title">MULTIPLAYER</div>
+      <div class="section-sub">Win: +80 orbs · Lose: −40 orbs</div>
+      <div class="mode-grid" style="grid-template-columns:1fr; max-width:420px;">
+        <div class="mode-card">
+          <h3>Join a Match</h3>
+          <p>Enter your friend's 4-character room code.</p>
+          <div class="mp-row">
+            <input type="text" class="code-input" id="joinCodeInput" maxlength="4" placeholder="XXXX">
+            <button class="mp-btn" id="joinBtn">JOIN</button>
+          </div>
+          <button class="mp-host-btn" id="hostBtn">HOST NEW MATCH →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Waiting for opponent -->
+    <div class="waiting-box" id="waitingBox" style="display:none;">
+      <div class="spinner"></div>
+      <div class="section-sub" style="margin:0;">Share this code with your opponent</div>
+      <div class="waiting-code" id="waitingCode">----</div>
+      <div class="section-sub" style="margin:0;">Waiting for them to join…</div>
+      <button class="cancel-wait" id="cancelWaitBtn">CANCEL</button>
+    </div>
+
+    <!-- Game board -->
+    <div id="gameArea" style="display:none;">
+      <div class="game-hud">
+        <div class="hud-side">
+          <div class="hud-avatar" id="p1Avatar" style="background:var(--p1);"></div>
+          <div>
+            <div class="hud-name" id="p1Name">You</div>
+            <div class="hud-walls" id="p1Walls">10 walls left</div>
+          </div>
+        </div>
+        <div class="hud-turn-indicator" id="turnIndicator">YOUR TURN</div>
+        <div class="hud-side">
+          <div>
+            <div class="hud-name" id="p2Name" style="text-align:right;">Opponent</div>
+            <div class="hud-walls" id="p2Walls" style="text-align:right;">10 walls left</div>
+          </div>
+          <div class="hud-avatar" id="p2Avatar" style="background:var(--p2);"></div>
+        </div>
+      </div>
+
+      <div class="game-wrap">
+        <div class="board-shell">
+          <svg id="boardSvg" width="480" height="480" viewBox="0 0 480 480"></svg>
+        </div>
+        <div class="side-panel">
+          <div class="panel-box">
+            <h4>Action</h4>
+            <div class="mode-toggle">
+              <button class="active" id="modeMoveBtn">MOVE</button>
+              <button id="modeWallBtn">PLACE WALL</button>
+            </div>
+          </div>
+          <div class="panel-box">
+            <h4>Match Log</h4>
+            <div class="log-box" id="matchLog">Match started.</div>
+          </div>
+          <button class="forfeit-btn" id="forfeitBtn">FORFEIT MATCH</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SHOP VIEW ============ -->
+  <div class="view" id="shopView">
+    <div class="section-title">SKIN SHOP</div>
+    <div class="section-sub">Spend orbs to customize your piece and wall color.</div>
+    <div class="skin-grid" id="skinGrid"></div>
+  </div>
+
+  <!-- ============ LEADERBOARD VIEW ============ -->
+  <div class="view" id="leaderboardView">
+    <div class="section-title">LEADERBOARD</div>
+    <div class="section-sub">Top players by total orbs.</div>
+    <table class="lb-table">
+      <thead><tr><th>#</th><th>Player</th><th style="text-align:right;">Orbs</th></tr></thead>
+      <tbody id="lbBody"></tbody>
+    </table>
+  </div>
+
+</div>
+
+<!-- ============ RESULT OVERLAY ============ -->
+<div class="result-overlay" id="resultOverlay">
+  <div class="result-card">
+    <div class="result-title" id="resultTitle">YOU WIN</div>
+    <div class="result-orbs" id="resultOrbs">+20 Orbs</div>
+    <div class="result-actions">
+      <button class="again" id="playAgainBtn">PLAY AGAIN</button>
+      <button class="home" id="resultHomeBtn">HOME</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ FIREBASE ============ -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  onAuthStateChanged, signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+  getDatabase, ref, set, get, update, onValue, off, push, child,
+  runTransaction, remove, serverTimestamp, query, orderByChild, limitToLast
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+// ⚠️ REPLACE WITH YOUR OWN FIREBASE PROJECT CONFIG ⚠️
+// Get this from: Firebase Console → Project Settings → General → Your apps → SDK setup and config
+const firebaseConfig = {
+  apiKey: "AIzaSyDWlTlZSDNTWBVhK3GKdcHzFP_D0eI4tPQ",
+  authDomain: "wallwars-4fa31.firebaseapp.com",
+  databaseURL: "https://wallwars-4fa31-default-rtdb.firebaseio.com",
+  projectId: "wallwars-4fa31",
+  storageBucket: "wallwars-4fa31.firebasestorage.app",
+  messagingSenderId: "534862723225",
+  appId: "1:534862723225:web:36ab4b2efc3bc90976e008"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+
+/* ======================================================================
+   GAME CONSTANTS
+====================================================================== */
+const BOARD_SIZE = 9;              // 9x9 Quoridor-style grid
+const MAX_WALLS = 10;
+const CELL = 48;                   // px per cell
+const WALL_THICK = 8;
+const PADDING = 14;
+const AI_ORB_REWARD = { easy: 10, normal: 20, hard: 30, insane: 60, nightmare: 100 };
+const MP_WIN_ORBS = 80;
+const MP_LOSE_ORBS = -40;
+
+const SKINS = [
+  { id: 'default',  name: 'Classic',    price: 0,   c1:'#FF6B35', c2:'#3DA9FC' },
+  { id: 'emerald',  name: 'Emerald',    price: 50,  c1:'#3DDC97', c2:'#8A6BFF' },
+  { id: 'crimson',  name: 'Crimson',    price: 80,  c1:'#E5484D', c2:'#FFD23F' },
+  { id: 'violet',   name: 'Voidwalker', price: 120, c1:'#A855F7', c2:'#22D3EE' },
+  { id: 'gold',     name: 'Gilded',     price: 200, c1:'#E8B44C', c2:'#2A2F3B' },
+  { id: 'mono',     name: 'Monochrome', price: 150, c1:'#EDEAE3', c2:'#4B5063' },
+];
+
+/* ======================================================================
+   STATE
+====================================================================== */
+let currentUser = null;
+let profile = null;                // { username, orbs, skin, ownedSkins }
+let currentMode = 'move';          // 'move' | 'wall'
+let game = null;                   // active game state object
+let mpRoomRef = null;
+let mpRoomCode = null;
+let mpUnsub = null;
+let selectedWallOrientation = 'h';
+
+/* ======================================================================
+   UTIL
+====================================================================== */
+function $(id){ return document.getElementById(id); }
+function showView(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  $(id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.view===id));
+}
+function randCode(){
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let s = '';
+  for(let i=0;i<4;i++) s += chars[Math.floor(Math.random()*chars.length)];
+  return s;
+}
+function logMsg(msg){
+  const box = $('matchLog');
+  const line = document.createElement('div');
+  line.textContent = msg;
+  box.appendChild(line);
+  box.scrollTop = box.scrollHeight;
+}
+
+/* ======================================================================
+   AUTH
+====================================================================== */
+$('showSignup').onclick = ()=>{ $('loginForm').style.display='none'; $('signupForm').style.display='block'; };
+$('showLogin').onclick = ()=>{ $('signupForm').style.display='none'; $('loginForm').style.display='block'; };
+
+$('signupBtn').onclick = async ()=>{
+  const username = $('signupUsername').value.trim();
+  const email = $('signupEmail').value.trim();
+  const password = $('signupPassword').value;
+  const msg = $('signupMsg'); msg.className='auth-msg'; msg.textContent='';
+  $('usernameError').style.display='none';
+
+  if(username.length < 3 || username.length > 20){
+    $('usernameError').textContent = 'Username must be 3–20 characters.';
+    $('usernameError').style.display='block';
+    return;
+  }
+  if(!/^[a-zA-Z0-9_]+$/.test(username)){
+    $('usernameError').textContent = 'Only letters, numbers, and underscores allowed.';
+    $('usernameError').style.display='block';
+    return;
+  }
+  if(!email || password.length < 6){
+    msg.className='auth-msg error'; msg.textContent='Enter a valid email and a password of at least 6 characters.';
+    return;
+  }
+
+  $('signupBtn').disabled = true;
+  try{
+    // Check username uniqueness via a dedicated /usernames index
+    const unameKey = username.toLowerCase();
+    const unameRef = ref(db, 'usernames/' + unameKey);
+    const snap = await get(unameRef);
+    if(snap.exists()){
+      $('usernameError').textContent = 'Username taken';
+      $('usernameError').style.display='block';
+      $('signupBtn').disabled = false;
+      return;
+    }
+
+    const cred = await createUserWithEmailAndPassword(auth, email, password);
+    const uid = cred.user.uid;
+
+    // Reserve username + create profile atomically-ish
+    await set(unameRef, uid);
+    await set(ref(db, 'users/' + uid), {
+      username: username,
+      email: email,
+      orbs: 0,
+      skin: 'default',
+      ownedSkins: { default: true },
+      createdAt: serverTimestamp()
+    });
+    // onAuthStateChanged will pick it up
+  }catch(err){
+    msg.className='auth-msg error';
+    msg.textContent = friendlyAuthError(err);
+  }
+  $('signupBtn').disabled = false;
+};
+
+$('loginBtn').onclick = async ()=>{
+  const email = $('loginEmail').value.trim();
+  const password = $('loginPassword').value;
+  const msg = $('loginMsg'); msg.className='auth-msg'; msg.textContent='';
+  if(!email || !password){
+    msg.className='auth-msg error'; msg.textContent='Enter your email and password.';
+    return;
+  }
+  $('loginBtn').disabled = true;
+  try{
+    await signInWithEmailAndPassword(auth, email, password);
+  }catch(err){
+    msg.className='auth-msg error';
+    msg.textContent = friendlyAuthError(err);
+  }
+  $('loginBtn').disabled = false;
+};
+
+$('logoutBtn').onclick = ()=>{ signOut(auth); };
+
+function friendlyAuthError(err){
+  const code = err.code || '';
+  if(code.includes('email-already-in-use')) return 'That email is already registered.';
+  if(code.includes('invalid-email')) return 'That email address looks invalid.';
+  if(code.includes('weak-password')) return 'Password should be at least 6 characters.';
+  if(code.includes('user-not-found') || code.includes('wrong-password') || code.includes('invalid-credential')) return 'Incorrect email or password.';
+  return 'Something went wrong. Please try again.';
+}
+
+onAuthStateChanged(auth, async (user)=>{
+  if(user){
+    currentUser = user;
+    const snap = await get(ref(db, 'users/' + user.uid));
+    if(snap.exists()){
+      profile = snap.val();
+      profile.orbs = profile.orbs || 0;
+      profile.skin = profile.skin || 'default';
+      profile.ownedSkins = profile.ownedSkins || { default:true };
+      onProfileLoaded();
+    }
+    // live-sync profile (orbs, skins)
+    onValue(ref(db,'users/'+user.uid), (s)=>{
+      if(s.exists()){
+        profile = s.val();
+        profile.orbs = profile.orbs || 0;
+        profile.skin = profile.skin || 'default';
+        profile.ownedSkins = profile.ownedSkins || { default:true };
+        $('orbsDisplay').textContent = profile.orbs;
+        $('usernameTag').textContent = profile.username;
+        renderShop();
+      }
+    });
+  } else {
+    currentUser = null; profile = null;
+    $('topbar').style.display='none';
+    $('mainNav').style.display='none';
+    showView('authView');
+  }
+});
+
+function onProfileLoaded(){
+  $('topbar').style.display='flex';
+  $('mainNav').style.display='flex';
+  $('usernameTag').textContent = profile.username;
+  $('orbsDisplay').textContent = profile.orbs;
+  showView('playView');
+  renderShop();
+  renderLeaderboard();
+}
+
+/* ======================================================================
+   NAV
+====================================================================== */
+document.querySelectorAll('.nav-btn').forEach(btn=>{
+  btn.onclick = ()=>{
+    showView(btn.dataset.view);
+    if(btn.dataset.view === 'leaderboardView') renderLeaderboard();
+  };
+});
+
+/* ======================================================================
+   SKINS / SHOP
+====================================================================== */
+function renderShop(){
+  if(!profile) return;
+  const grid = $('skinGrid');
+  grid.innerHTML = '';
+  SKINS.forEach(skin=>{
+    const owned = !!profile.ownedSkins[skin.id];
+    const equipped = profile.skin === skin.id;
+    const card = document.createElement('div');
+    card.className = 'skin-card' + (owned?' owned':'');
+    card.innerHTML = `
+      <div class="skin-preview" style="background:linear-gradient(135deg, ${skin.c1}, ${skin.c2});"></div>
+      <div class="skin-name">${skin.name}</div>
+      <div class="skin-price">${skin.price===0?'Free':'● '+skin.price+' orbs'}</div>
+      <button class="skin-buy ${equipped?'equipped':''}" ${equipped?'disabled':''}>
+        ${equipped ? 'EQUIPPED' : (owned ? 'EQUIP' : 'BUY')}
+      </button>`;
+    card.querySelector('.skin-buy').onclick = ()=> handleSkinAction(skin, owned);
+    grid.appendChild(card);
+  });
+}
+
+async function handleSkinAction(skin, owned){
+  if(owned){
+    await update(ref(db,'users/'+currentUser.uid), { skin: skin.id });
+    return;
+  }
+  if(profile.orbs < skin.price){
+    alert("Not enough orbs for this skin.");
+    return;
+  }
+  // Transaction-safe purchase
+  await runTransaction(ref(db,'users/'+currentUser.uid), (u)=>{
+    if(!u) return u;
+    if((u.orbs||0) < skin.price) return u;
+    u.orbs = (u.orbs||0) - skin.price;
+    u.ownedSkins = u.ownedSkins || {};
+    u.ownedSkins[skin.id] = true;
+    u.skin = skin.id;
+    return u;
+  });
+}
+
+/* ======================================================================
+   LEADERBOARD
+====================================================================== */
+async function renderLeaderboard(){
+  const body = $('lbBody');
+  body.innerHTML = '<tr><td colspan="3" style="color:var(--text-dim);">Loading…</td></tr>';
+  const q = query(ref(db,'users'), orderByChild('orbs'), limitToLast(50));
+  const snap = await get(q);
+  const rows = [];
+  snap.forEach(child=>{
+    const v = child.val();
+    rows.push({ uid: child.key, username: v.username, orbs: v.orbs||0 });
+  });
+  rows.sort((a,b)=> b.orbs - a.orbs);
+  body.innerHTML = '';
+  rows.forEach((r, i)=>{
+    const tr = document.createElement('tr');
+    if(currentUser && r.uid === currentUser.uid) tr.className = 'lb-me';
+    const rankClass = i===0?'gold':i===1?'silver':i===2?'bronze':'';
+    tr.innerHTML = `<td class="lb-rank ${rankClass}">${i+1}</td>
+      <td class="lb-name">${escapeHtml(r.username)}</td>
+      <td class="lb-orbs">${r.orbs}</td>`;
+    body.appendChild(tr);
+  });
+  if(rows.length===0){
+    body.innerHTML = '<tr><td colspan="3" style="color:var(--text-dim);">No players yet. Be the first!</td></tr>';
+  }
+}
+function escapeHtml(s){
+  const d = document.createElement('div'); d.textContent = s; return d.innerHTML;
+}
+
+/* ======================================================================
+   CORE GAME LOGIC (Quoridor-style pathfinding & rules)
+   Board: 9x9 cells (0..8, 0..8). P1 starts row 8 -> goal row 0.
+   P2 starts row 0 -> goal row 8.
+   Walls sit on edges between cells; represented as a set of blocked edges.
+====================================================================== */
+function newGameState(mode, opts={}){
+  return {
+    mode,                     // 'ai' | 'mp'
+    aiDifficulty: opts.aiDifficulty || null,
+    p1: { row: 8, col: 4, walls: MAX_WALLS, color: 'p1' },
+    p2: { row: 0, col: 4, walls: MAX_WALLS, color: 'p2' },
+    hWalls: new Set(),        // horizontal wall segments: "r,c" blocks edge between (r,c)-(r+1,c) and (r,c+1)-(r+1,c+1)... we'll store as pairs
+    vWalls: new Set(),
+    turn: 'p1',
+    myRole: opts.myRole || 'p1',   // which player *I* am
+    over: false,
+    winner: null,
+  };
+}
+
+// Wall representation: a wall occupies a 2-cell-long slot at an intersection.
+// horizontal wall at (r,c) blocks between row r/r+1 at columns c and c+1 (r:0..7, c:0..7)
+// vertical wall at (r,c) blocks between col c/c+1 at rows r and r+1 (r:0..7, c:0..7)
+
+function wallKey(r,c){ return r+','+c; }
+
+function isEdgeBlocked(state, r1,c1,r2,c2){
+  // moving between adjacent cells (r1,c1)->(r2,c2)
+  if(r1===r2){ // horizontal move, check vertical wall
+    const c = Math.min(c1,c2);
+    // vertical wall at (r,c) blocks rows r & r+1 at column boundary c/c+1
+    for(const key of state.vWalls){
+      const [wr,wc] = key.split(',').map(Number);
+      if(wc===c && (wr===r1 || wr===r1-1)) return true;
+    }
+    return false;
+  } else { // vertical move, check horizontal wall
+    const r = Math.min(r1,r2);
+    for(const key of state.hWalls){
+      const [wr,wc] = key.split(',').map(Number);
+      if(wr===r && (wc===c1 || wc===c1-1)) return true;
+    }
+    return false;
+  }
+}
+
+function inBounds(r,c){ return r>=0 && r<BOARD_SIZE && c>=0 && c<BOARD_SIZE; }
+
+function legalMoves(state, who){
+  const me = state[who];
+  const opp = who==='p1' ? state.p2 : state.p1;
+  const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+  const moves = [];
+  for(const [dr,dc] of dirs){
+    const nr = me.row+dr, nc = me.col+dc;
+    if(!inBounds(nr,nc)) continue;
+    if(isEdgeBlocked(state, me.row, me.col, nr, nc)) continue;
+    if(opp.row===nr && opp.col===nc){
+      // jump over opponent
+      const jr = nr+dr, jc = nc+dc;
+      if(inBounds(jr,jc) && !isEdgeBlocked(state, nr,nc,jr,jc)){
+        moves.push([jr,jc]);
+      } else {
+        // diagonal side-step if straight jump blocked
+        const sideDirs = dr!==0 ? [[0,-1],[0,1]] : [[-1,0],[1,0]];
+        for(const [sdr,sdc] of sideDirs){
+          const sr = nr+sdr, sc = nc+sdc;
+          if(inBounds(sr,sc) && !isEdgeBlocked(state, nr,nc,sr,sc)) moves.push([sr,sc]);
+        }
+      }
+      continue;
+    }
+    moves.push([nr,nc]);
+  }
+  return moves;
+}
+
+// BFS to check a player can still reach their goal row
+function pathExists(state, who){
+  const me = state[who];
+  const goalRow = who==='p1' ? 0 : 8;
+  const visited = new Set();
+  const queue = [[me.row, me.col]];
+  visited.add(me.row+','+me.col);
+  while(queue.length){
+    const [r,c] = queue.shift();
+    if(r===goalRow) return true;
+    const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+    for(const [dr,dc] of dirs){
+      const nr=r+dr, nc=c+dc;
+      if(!inBounds(nr,nc)) continue;
+      if(isEdgeBlocked(state,r,c,nr,nc)) continue;
+      const key = nr+','+nc;
+      if(!visited.has(key)){ visited.add(key); queue.push([nr,nc]); }
+    }
+  }
+  return false;
+}
+
+function canPlaceWall(state, orientation, r, c, who){
+  const key = wallKey(r,c);
+  if(orientation==='h'){
+    if(r<0||r>7||c<0||c>7) return false;
+    if(state.hWalls.has(key)) return false;
+    // overlap check: adjacent same-orientation walls sharing exact slot handled by set; check crossing vertical wall at same intersection
+    if(state.vWalls.has(key)) return false;
+    // check overlap with neighboring horizontal walls (c-1 or c+1 same row would overlap visually only if same segment - allow adjacency)
+  } else {
+    if(r<0||r>7||c<0||c>7) return false;
+    if(state.vWalls.has(key)) return false;
+    if(state.hWalls.has(key)) return false;
+  }
+  if(state[who].walls <= 0) return false;
+
+  // simulate: must not fully block either player's path
+  const testState = cloneState(state);
+  if(orientation==='h') testState.hWalls.add(key); else testState.vWalls.add(key);
+  if(!pathExists(testState,'p1')) return false;
+  if(!pathExists(testState,'p2')) return false;
+  return true;
+}
+
+function cloneState(state){
+  return {
+    ...state,
+    p1: {...state.p1}, p2: {...state.p2},
+    hWalls: new Set(state.hWalls), vWalls: new Set(state.vWalls),
+  };
+}
+
+function applyMove(state, who, r, c){
+  state[who].row = r; state[who].col = c;
+  const goalRow = who==='p1' ? 0 : 8;
+  if(r === goalRow){ state.over = true; state.winner = who; }
+}
+
+function applyWall(state, who, orientation, r, c){
+  const key = wallKey(r,c);
+  if(orientation==='h') state.hWalls.add(key); else state.vWalls.add(key);
+  state[who].walls -= 1;
+}
+
+/* ======================================================================
+   AI OPPONENT
+====================================================================== */
+function bfsDistance(state, who){
+  const me = state[who];
+  const goalRow = who==='p1' ? 0 : 8;
+  const visited = new Set();
+  const queue = [[me.row, me.col, 0]];
+  visited.add(me.row+','+me.col);
+  while(queue.length){
+    const [r,c,d] = queue.shift();
+    if(r===goalRow) return d;
+    const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+    for(const [dr,dc] of dirs){
+      const nr=r+dr, nc=c+dc;
+      if(!inBounds(nr,nc)) continue;
+      if(isEdgeBlocked(state,r,c,nr,nc)) continue;
+      const key = nr+','+nc;
+      if(!visited.has(key)){ visited.add(key); queue.push([nr,nc,d+1]); }
+    }
+  }
+  return 999;
+}
+
+function aiChooseMove(state, difficulty){
+  const aiRole = 'p2';
+  const humanRole = 'p1';
+  const wallChance = { easy:0.05, normal:0.2, hard:0.4, insane:0.55, nightmare:0.7 }[difficulty];
+  const mistakeChance = { easy:0.45, normal:0.22, hard:0.08, insane:0.02, nightmare:0 }[difficulty];
+
+  // Occasionally try a wall placement to slow the human down
+  if(state[aiRole].walls > 0 && Math.random() < wallChance){
+    const candidates = [];
+    const humanDistBefore = bfsDistance(state, humanRole);
+    for(let r=0;r<8;r++){
+      for(let c=0;c<8;c++){
+        for(const orientation of ['h','v']){
+          if(canPlaceWall(state, orientation, r, c, aiRole)){
+            const test = cloneState(state);
+            applyWall(test, aiRole, orientation, r, c);
+            const newHumanDist = bfsDistance(test, humanRole);
+            const newAiDist = bfsDistance(test, aiRole);
+            if(newHumanDist > humanDistBefore){
+              candidates.push({ orientation, r, c, gain: newHumanDist - humanDistBefore, selfCost: newAiDist });
+            }
+          }
+        }
+      }
+    }
+    if(candidates.length){
+      candidates.sort((a,b)=> (b.gain - a.selfCost*0.3) - (a.gain - b.selfCost*0.3));
+      const pick = difficulty==='nightmare' || difficulty==='insane'
+        ? candidates[0]
+        : candidates[Math.floor(Math.random()*Math.min(3,candidates.length))];
+      return { type:'wall', orientation: pick.orientation, r: pick.r, c: pick.c };
+    }
+  }
+
+  // Otherwise move toward goal (shortest path), with mistake chance for easier bots
+  const moves = legalMoves(state, aiRole);
+  if(Math.random() < mistakeChance){
+    const m = moves[Math.floor(Math.random()*moves.length)];
+    return { type:'move', r:m[0], c:m[1] };
+  }
+  let best = null, bestDist = Infinity;
+  for(const [nr,nc] of moves){
+    const test = cloneState(state);
+    test[aiRole].row = nr; test[aiRole].col = nc;
+    const d = bfsDistance(test, aiRole);
+    if(d < bestDist){ bestDist = d; best = [nr,nc]; }
+  }
+  if(!best) best = moves[0];
+  return { type:'move', r:best[0], c:best[1] };
+}
+
+/* ======================================================================
+   BOARD RENDERING (SVG)
+====================================================================== */
+function boardPx(){ return PADDING*2 + BOARD_SIZE*CELL + (BOARD_SIZE-1)*4; }
+
+function cellX(c){ return PADDING + c*(CELL+4); }
+function cellY(r){ return PADDING + r*(CELL+4); }
+
+function getSkinColors(skinId){
+  const s = SKINS.find(sk=>sk.id===skinId) || SKINS[0];
+  return s;
+}
+
+function renderBoard(){
+  const svg = $('boardSvg');
+  const size = boardPx();
+  svg.setAttribute('viewBox', `0 0 ${size} ${size}`);
+  svg.setAttribute('width', size);
+  svg.setAttribute('height', size);
+  svg.innerHTML = '';
+
+  const nsSvg = (tag)=>document.createElementNS('http://www.w3.org/2000/svg', tag);
+
+  // background
+  const bg = nsSvg('rect');
+  bg.setAttribute('x',0); bg.setAttribute('y',0);
+  bg.setAttribute('width',size); bg.setAttribute('height',size);
+  bg.setAttribute('rx',10);
+  bg.setAttribute('fill','#12141c');
+  svg.appendChild(bg);
+
+  // goal row highlights
+  const p1Goal = nsSvg('rect');
+  p1Goal.setAttribute('x', PADDING-2); p1Goal.setAttribute('y', cellY(0)-2);
+  p1Goal.setAttribute('width', BOARD_SIZE*(CELL+4)-4); p1Goal.setAttribute('height', CELL+4);
+  p1Goal.setAttribute('fill', 'var(--p1)'); p1Goal.setAttribute('opacity','0.06');
+  svg.appendChild(p1Goal);
+  const p2Goal = nsSvg('rect');
+  p2Goal.setAttribute('x', PADDING-2); p2Goal.setAttribute('y', cellY(8)-2);
+  p2Goal.setAttribute('width', BOARD_SIZE*(CELL+4)-4); p2Goal.setAttribute('height', CELL+4);
+  p2Goal.setAttribute('fill', 'var(--p2)'); p2Goal.setAttribute('opacity','0.06');
+  svg.appendChild(p2Goal);
+
+  // cells
+  for(let r=0;r<BOARD_SIZE;r++){
+    for(let c=0;c<BOARD_SIZE;c++){
+      const rect = nsSvg('rect');
+      rect.setAttribute('x', cellX(c)); rect.setAttribute('y', cellY(r));
+      rect.setAttribute('width', CELL); rect.setAttribute('height', CELL);
+      rect.setAttribute('rx', 6);
+      rect.setAttribute('fill', '#1a1d27');
+      rect.setAttribute('data-r', r); rect.setAttribute('data-c', c);
+      rect.setAttribute('class','cell');
+      rect.style.cursor = 'pointer';
+      rect.addEventListener('click', ()=> onCellClick(r,c));
+      svg.appendChild(rect);
+    }
+  }
+
+  // wall slot click targets (only when in wall mode) — drawn as thin invisible hit areas at intersections
+  if(currentMode==='wall' && game && !game.over && isMyTurn()){
+    for(let r=0;r<8;r++){
+      for(let c=0;c<8;c++){
+        // horizontal slot
+        const hHit = nsSvg('rect');
+        hHit.setAttribute('x', cellX(c)); hHit.setAttribute('y', cellY(r)+CELL-WALL_THICK/2);
+        hHit.setAttribute('width', CELL*2+4); hHit.setAttribute('height', WALL_THICK+4);
+        hHit.setAttribute('fill', game.hWalls.has(wallKey(r,c)) ? 'transparent' : 'rgba(255,255,255,0.04)');
+        hHit.style.cursor='pointer';
+        hHit.addEventListener('click', (e)=>{ e.stopPropagation(); onWallSlotClick('h', r, c); });
+        hHit.addEventListener('mouseenter', ()=> hHit.setAttribute('fill','rgba(255,107,53,0.35)'));
+        hHit.addEventListener('mouseleave', ()=> hHit.setAttribute('fill', game.hWalls.has(wallKey(r,c)) ? 'transparent' : 'rgba(255,255,255,0.04)'));
+        svg.appendChild(hHit);
+
+        // vertical slot
+        const vHit = nsSvg('rect');
+        vHit.setAttribute('x', cellX(c)+CELL-WALL_THICK/2); vHit.setAttribute('y', cellY(r));
+        vHit.setAttribute('width', WALL_THICK+4); vHit.setAttribute('height', CELL*2+4);
+        vHit.setAttribute('fill', game.vWalls.has(wallKey(r,c)) ? 'transparent' : 'rgba(255,255,255,0.04)');
+        vHit.style.cursor='pointer';
+        vHit.addEventListener('click', (e)=>{ e.stopPropagation(); onWallSlotClick('v', r, c); });
+        vHit.addEventListener('mouseenter', ()=> vHit.setAttribute('fill','rgba(61,169,252,0.35)'));
+        vHit.addEventListener('mouseleave', ()=> vHit.setAttribute('fill', game.vWalls.has(wallKey(r,c)) ? 'transparent' : 'rgba(255,255,255,0.04)'));
+        svg.appendChild(vHit);
+      }
+    }
+  }
+
+  if(!game) return;
+
+  // placed walls
+  const p1Skin = getSkinColors(mySkinFor('p1'));
+  const p2Skin = getSkinColors(mySkinFor('p2'));
+
+  game.hWalls.forEach(key=>{
+    const [r,c] = key.split(',').map(Number);
+    const rect = nsSvg('rect');
+    rect.setAttribute('x', cellX(c)-2); rect.setAttribute('y', cellY(r)+CELL-WALL_THICK/2);
+    rect.setAttribute('width', CELL*2+8); rect.setAttribute('height', WALL_THICK);
+    rect.setAttribute('rx', 3);
+    rect.setAttribute('fill', wallOwnerColor(key,'h'));
+    svg.appendChild(rect);
+  });
+  game.vWalls.forEach(key=>{
+    const [r,c] = key.split(',').map(Number);
+    const rect = nsSvg('rect');
+    rect.setAttribute('x', cellX(c)+CELL-WALL_THICK/2); rect.setAttribute('y', cellY(r)-2);
+    rect.setAttribute('width', WALL_THICK); rect.setAttribute('height', CELL*2+8);
+    rect.setAttribute('rx', 3);
+    rect.setAttribute('fill', wallOwnerColor(key,'v'));
+    svg.appendChild(rect);
+  });
+
+  // pieces
+  drawPiece(svg, game.p1.row, game.p1.col, p1Skin.c1);
+  drawPiece(svg, game.p2.row, game.p2.col, p2Skin.c2);
+
+  // legal move highlights (my turn, move mode)
+  if(currentMode==='move' && !game.over && isMyTurn()){
+    const moves = legalMoves(game, game.myRole);
+    moves.forEach(([r,c])=>{
+      const dot = nsSvg('circle');
+      dot.setAttribute('cx', cellX(c)+CELL/2); dot.setAttribute('cy', cellY(r)+CELL/2);
+      dot.setAttribute('r', 6);
+      dot.setAttribute('fill', game.myRole==='p1' ? 'var(--p1)' : 'var(--p2)');
+      dot.setAttribute('opacity','0.8');
+      dot.style.pointerEvents = 'none';
+      svg.appendChild(dot);
+    });
+  }
+}
+
+function wallOwnerColor(key, orientation){
+  const owner = game.wallOwners && game.wallOwners[orientation+key];
+  const p1Skin = getSkinColors(mySkinFor('p1'));
+  const p2Skin = getSkinColors(mySkinFor('p2'));
+  return owner==='p2' ? p2Skin.c2 : p1Skin.c1;
+}
+
+function mySkinFor(role){
+  if(!game) return 'default';
+  if(game.mode==='ai') return role==='p1' ? (profile?profile.skin:'default') : 'default';
+  // mp: show my skin for my role, opponent default (could be extended)
+  return role===game.myRole ? (profile?profile.skin:'default') : (game.opponentSkin||'default');
+}
+
+function drawPiece(svg, r, c, color){
+  const nsSvg = (tag)=>document.createElementNS('http://www.w3.org/2000/svg', tag);
+  const g = nsSvg('g');
+  const circle = nsSvg('circle');
+  circle.setAttribute('cx', cellX(c)+CELL/2); circle.setAttribute('cy', cellY(r)+CELL/2);
+  circle.setAttribute('r', CELL/2 - 8);
+  circle.setAttribute('fill', color);
+  circle.setAttribute('stroke', '#0e1016');
+  circle.setAttribute('stroke-width', '3');
+  g.appendChild(circle);
+  const glow = nsSvg('circle');
+  glow.setAttribute('cx', cellX(c)+CELL/2); glow.setAttribute('cy', cellY(r)+CELL/2);
+  glow.setAttribute('r', CELL/2 - 4);
+  glow.setAttribute('fill','none'); glow.setAttribute('stroke',color); glow.setAttribute('stroke-width','1.5'); glow.setAttribute('opacity','0.4');
+  g.appendChild(glow);
+  g.style.transition = 'all .2s ease';
+  svg.appendChild(g);
+}
+
+/* ======================================================================
+   GAME FLOW — VS AI
+====================================================================== */
+document.querySelectorAll('.diff-btn').forEach(btn=>{
+  btn.onclick = ()=> startAiGame(btn.dataset.diff);
+});
+
+function startAiGame(difficulty){
+  game = newGameState('ai', { aiDifficulty: difficulty, myRole:'p1' });
+  game.wallOwners = {};
+  $('playHome').style.display='none';
+  $('gameArea').style.display='block';
+  $('p1Name').textContent = profile.username;
+  $('p2Name').textContent = 'AI · ' + difficulty[0].toUpperCase()+difficulty.slice(1);
+  $('matchLog').innerHTML = '';
+  logMsg(`Match vs AI (${difficulty}) started.`);
+  currentMode = 'move';
+  updateModeButtons();
+  updateHud();
+  renderBoard();
+}
+
+function isMyTurn(){
+  if(!game) return false;
+  return game.turn === game.myRole;
+}
+
+async function onCellClick(r,c){
+  if(!game || game.over || currentMode!=='move' || !isMyTurn()) return;
+  const moves = legalMoves(game, game.myRole);
+  if(!moves.some(([mr,mc])=> mr===r && mc===c)) return;
+  applyMove(game, game.myRole, r, c);
+  logMsg(`${profile.username} moved to (${r+1}, ${c+1}).`);
+  await postMoveHandling();
+}
+
+async function onWallSlotClick(orientation, r, c){
+  if(!game || game.over || currentMode!=='wall' || !isMyTurn()) return;
+  if(!canPlaceWall(game, orientation, r, c, game.myRole)){
+    logMsg('Invalid wall — blocks all paths or overlaps.');
+    return;
+  }
+  applyWall(game, game.myRole, orientation, r, c);
+  game.wallOwners[orientation+wallKey(r,c)] = game.myRole;
+  logMsg(`${profile.username} placed a ${orientation==='h'?'horizontal':'vertical'} wall.`);
+  await postMoveHandling();
+}
+
+async function postMoveHandling(){
+  const finished = game.over;
+  if(!finished){
+    game.turn = game.turn==='p1' ? 'p2' : 'p1';
+  }
+  updateHud();
+  renderBoard();
+
+  if(game.mode==='mp'){
+    await syncMpState();
+    if(finished){ await endGame(); return; }
+  } else if(finished){
+    await endGame();
+    return;
+  }
+
+  if(game.mode==='ai' && !finished && game.turn==='p2'){
+    setTimeout(aiTurn, 550);
+  }
+}
+
+function aiTurn(){
+  if(!game || game.over) return;
+  const action = aiChooseMove(game, game.aiDifficulty);
+  if(action.type==='move'){
+    applyMove(game, 'p2', action.r, action.c);
+    logMsg(`AI moved to (${action.r+1}, ${action.c+1}).`);
+  } else {
+    applyWall(game, 'p2', action.orientation, action.r, action.c);
+    game.wallOwners[action.orientation+wallKey(action.r,action.c)] = 'p2';
+    logMsg(`AI placed a ${action.orientation==='h'?'horizontal':'vertical'} wall.`);
+  }
+  updateHud();
+  renderBoard();
+  if(game.over){ endGame(); return; }
+  game.turn = 'p1';
+  updateHud();
+  renderBoard();
+}
+
+function updateHud(){
+  if(!game) return;
+  $('p1Walls').textContent = `${game.p1.walls} walls left`;
+  $('p2Walls').textContent = `${game.p2.walls} walls left`;
+  const ind = $('turnIndicator');
+  if(isMyTurn()){
+    ind.textContent = 'YOUR TURN'; ind.classList.add('yours');
+  } else {
+    ind.textContent = game.mode==='ai' ? "AI'S TURN" : "OPPONENT'S TURN";
+    ind.classList.remove('yours');
+  }
+}
+
+async function endGame(){
+  const iWon = game.winner === game.myRole;
+  let orbDelta = 0;
+  if(game.mode==='ai'){
+    orbDelta = iWon ? AI_ORB_REWARD[game.aiDifficulty] : 0;
+  } else {
+    orbDelta = iWon ? MP_WIN_ORBS : MP_LOSE_ORBS;
+  }
+  if(orbDelta !== 0 && currentUser){
+    await runTransaction(ref(db,'users/'+currentUser.uid+'/orbs'), (o)=> Math.max(0,(o||0)+orbDelta));
+  }
+  $('resultTitle').textContent = iWon ? 'YOU WIN' : 'YOU LOSE';
+  $('resultTitle').className = 'result-title ' + (iWon?'win':'lose');
+  $('resultOrbs').textContent = orbDelta===0 ? 'No orbs earned' : (orbDelta>0? '+'+orbDelta+' Orbs' : orbDelta+' Orbs');
+  $('resultOverlay').classList.add('show');
+
+  if(game.mode==='mp' && mpRoomRef){
+    update(mpRoomRef, { status:'finished', winner: game.winner });
+  }
+}
+
+$('playAgainBtn').onclick = ()=>{
+  $('resultOverlay').classList.remove('show');
+  if(game.mode==='ai'){
+    startAiGame(game.aiDifficulty);
+  } else {
+    goHome();
+  }
+};
+$('resultHomeBtn').onclick = ()=>{ $('resultOverlay').classList.remove('show'); goHome(); };
+
+function goHome(){
+  $('gameArea').style.display='none';
+  $('waitingBox').style.display='none';
+  $('playHome').style.display='block';
+  cleanupMp();
+  game = null;
+}
+
+$('forfeitBtn').onclick = ()=>{
+  if(!game || game.over) return;
+  if(!confirm('Forfeit this match?')) return;
+  game.over = true;
+  game.winner = game.myRole==='p1' ? 'p2' : 'p1';
+  endGame();
+};
+
+$('modeMoveBtn').onclick = ()=>{ currentMode='move'; updateModeButtons(); renderBoard(); };
+$('modeWallBtn').onclick = ()=>{ currentMode='wall'; updateModeButtons(); renderBoard(); };
+function updateModeButtons(){
+  $('modeMoveBtn').classList.toggle('active', currentMode==='move');
+  $('modeWallBtn').classList.toggle('active', currentMode==='wall');
+}
+
+/* ======================================================================
+   MULTIPLAYER — 4-character room codes via Realtime Database
+   /rooms/{CODE} = { hostUid, hostName, guestUid, guestName, status, state:{...}, turn, winner }
+====================================================================== */
+$('hostBtn').onclick = async ()=> hostMatch();
+$('joinBtn').onclick = async ()=> joinMatch($('joinCodeInput').value.trim().toUpperCase());
+$('cancelWaitBtn').onclick = ()=> cancelHost();
+
+async function hostMatch(){
+  let code, exists = true, tries=0;
+  do{
+    code = randCode();
+    const snap = await get(ref(db,'rooms/'+code));
+    exists = snap.exists();
+    tries++;
+  } while(exists && tries < 20);
+
+  mpRoomCode = code;
+  mpRoomRef = ref(db, 'rooms/'+code);
+  const initState = serializeState(newGameState('mp', { myRole:'p1' }));
+
+  await set(mpRoomRef, {
+    hostUid: currentUser.uid,
+    hostName: profile.username,
+    hostSkin: profile.skin,
+    guestUid: null,
+    guestName: null,
+    status: 'waiting',
+    turn: 'p1',
+    state: initState,
+    createdAt: serverTimestamp()
+  });
+
+  $('playHome').style.display='none';
+  $('waitingBox').style.display='block';
+  $('waitingCode').textContent = code;
+
+  mpUnsub = onValue(mpRoomRef, (snap)=>{
+    const data = snap.val();
+    if(!data) return;
+    if(data.status==='active' && $('waitingBox').style.display!=='none'){
+      // guest joined — start the game as host (p1)
+      beginMpGame(data, 'p1');
+    } else if(game && game.mode==='mp'){
+      handleMpUpdate(data);
+    }
+  });
+}
+
+function cancelHost(){
+  if(mpRoomRef) remove(mpRoomRef);
+  cleanupMp();
+  $('waitingBox').style.display='none';
+  $('playHome').style.display='block';
+}
+
+async function joinMatch(code){
+  if(code.length !== 4){ alert('Room code must be 4 characters.'); return; }
+  const roomRef = ref(db,'rooms/'+code);
+  const snap = await get(roomRef);
+  if(!snap.exists()){ alert('No match found with that code.'); return; }
+  const data = snap.val();
+  if(data.status !== 'waiting'){ alert('That match already started or ended.'); return; }
+  if(data.hostUid === currentUser.uid){ alert("You can't join your own match."); return; }
+
+  await update(roomRef, {
+    guestUid: currentUser.uid,
+    guestName: profile.username,
+    guestSkin: profile.skin,
+    status: 'active'
+  });
+
+  mpRoomCode = code;
+  mpRoomRef = roomRef;
+  const freshSnap = await get(roomRef);
+  beginMpGame(freshSnap.val(), 'p2');
+
+  mpUnsub = onValue(mpRoomRef, (s)=>{
+    const d = s.val();
+    if(d && game && game.mode==='mp') handleMpUpdate(d);
+  });
+}
+
+function beginMpGame(data, myRole){
+  game = deserializeState(data.state);
+  game.mode = 'mp';
+  game.myRole = myRole;
+  game.wallOwners = data.state.wallOwners || {};
+  game.opponentSkin = myRole==='p1' ? data.guestSkin : data.hostSkin;
+
+  $('waitingBox').style.display='none';
+  $('playHome').style.display='none';
+  $('gameArea').style.display='block';
+
+  const meName = myRole==='p1' ? data.hostName : data.guestName;
+  const oppName = myRole==='p1' ? (data.guestName||'Opponent') : data.hostName;
+  $('p1Name').textContent = myRole==='p1' ? profile.username : oppName;
+  $('p2Name').textContent = myRole==='p2' ? profile.username : oppName;
+
+  $('matchLog').innerHTML='';
+  logMsg(`Multiplayer match started. Room ${mpRoomCode}.`);
+  currentMode='move';
+  updateModeButtons();
+  updateHud();
+  renderBoard();
+}
+
+async function handleMpUpdate(data){
+  const alreadyOver = game.over;
+  const incoming = deserializeState(data.state);
+  game.p1 = incoming.p1; game.p2 = incoming.p2;
+  game.hWalls = incoming.hWalls; game.vWalls = incoming.vWalls;
+  game.wallOwners = data.state.wallOwners || {};
+  game.turn = data.turn;
+  game.over = data.status === 'finished';
+  game.winner = data.winner || null;
+
+  updateHud();
+  renderBoard();
+
+  // Only react to a finish that this client hasn't already processed
+  // (i.e. the opponent's move ended the game, not our own — ours is handled in postMoveHandling)
+  if(game.over && !alreadyOver && !$('resultOverlay').classList.contains('show')){
+    await endGame();
+  }
+}
+
+function serializeState(state){
+  return {
+    p1: state.p1, p2: state.p2,
+    hWalls: Array.from(state.hWalls),
+    vWalls: Array.from(state.vWalls),
+    wallOwners: state.wallOwners || {}
+  };
+}
+function deserializeState(s){
+  return {
+    p1: s.p1, p2: s.p2,
+    hWalls: new Set(s.hWalls||[]),
+    vWalls: new Set(s.vWalls||[]),
+    wallOwners: s.wallOwners || {}
+  };
+}
+
+async function syncMpState(){
+  if(!mpRoomRef || !game) return;
+  await update(mpRoomRef, {
+    state: serializeState(game),
+    turn: game.turn,
+    status: game.over ? 'finished' : 'active',
+    winner: game.winner || null
+  });
+}
+
+// override postMoveHandling wall-owner sync for mp mode: already calls syncMpState above.
+// override onCellClick/onWallSlotClick to write owner on mp too — handled since wallOwners lives in `game` and gets serialized.
+
+function cleanupMp(){
+  if(mpUnsub && mpRoomRef) off(mpRoomRef);
+  mpUnsub = null; mpRoomRef = null; mpRoomCode = null;
+}
+
+// join code input: uppercase as you type
+$('joinCodeInput').addEventListener('input', (e)=>{
+  e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+});
+
+</script>
+</body>
+</html>
